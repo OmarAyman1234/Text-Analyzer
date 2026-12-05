@@ -28,3 +28,26 @@ let createForm () : Form =
     panel.Controls.Add(clearBtn :> Control)
     panel.Controls.Add(topLabel :> Control)
     panel.Controls.Add(topN :> Control)
+
+
+    // Events
+    loadBtn.Click.Add(fun _ ->
+        use dialog = new OpenFileDialog(Filter = "Text files (*.txt)|*.txt")
+        if dialog.ShowDialog() = DialogResult.OK then
+            match FileHandler.loadFile dialog.FileName with
+            | Ok text ->
+                input.Text <- text.Replace("\r\n", "\n").Replace("\n", Environment.NewLine)
+            | Error msg ->
+                MessageBox.Show("Could not read file: " + msg) |> ignore)
+
+    analyzeBtn.Click.Add(fun _ ->
+        let result = Analyzer.analyze (int topN.Value) input.Text
+        output.Text <- Analyzer.format result)
+
+    clearBtn.Click.Add(fun _ ->
+        input.Clear()
+        output.Clear())
+
+    form.Controls.Add split   // added first so it fills the remaining space
+    form.Controls.Add panel
+    form
